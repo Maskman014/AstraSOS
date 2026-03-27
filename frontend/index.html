@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstraSOS — Emergency Response Dashboard</title>
+    <link rel="stylesheet" href="style.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- Screen 1.5: Location Prompt -->
+        <div id="location-modal" class="modal-overlay hidden">
+            <div class="modal-content card">
+                <div class="modal-icon-container">
+                    <span class="pulse-ring"></span>
+                    <span class="modal-icon">📍</span>
+                </div>
+                <h3>Location Required</h3>
+                <p>We couldn't detect the accident address. For effective dispatch, please specify the location.</p>
+                <input type="text" id="manual-location-input" class="modern-input" placeholder="Landmark, street, or city...">
+                <div class="modal-actions">
+                    <button id="submit-location-btn" class="primary-btn-small" style="width: 100%;">Confirm Location & Proceed</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 1: Input Screen -->
+        <div id="screen-input" class="screen active">
+            <header class="main-header">
+                <div class="logo">
+                    <span class="icon">🚨</span> 
+                    <h1>AstraSOS</h1>
+                </div>
+                <p class="subtitle">AI Emergency Road Safety System for India</p>
+            </header>
+
+            <main>
+                <section class="input-section">
+                    <p class="instruction">Describe the emergency (Multilingual, Hinglish supported):</p>
+                    <form id="sos-form">
+                        <div class="input-wrapper">
+                            <textarea id="emergency-input" placeholder="e.g. bhai accident ho gaya khoon nikal raha lorry fire..." required></textarea>
+                            <button type="button" id="mic-btn" class="mic-btn" title="Start voice input">🎤</button>
+                            <div id="mic-status" class="hidden status-toast">Listening...</div>
+                        </div>
+                        <button type="submit" id="submit-btn" class="primary-btn">
+                            <span class="btn-text">Analyze Emergency</span>
+                            <div class="spinner-container hidden">
+                                <div class="spinner"></div>
+                                <span id="loading-text">Analyzing emergency...</span>
+                            </div>
+                        </button>
+                    </form>
+                    <div id="error-message" class="error-banner hidden"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Screen 2: Result Screen -->
+        <div id="screen-result" class="screen hidden">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <div class="logo-small">
+                        <span class="icon">🚨</span>
+                        <h2>AstraSOS Dashboard</h2>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="call-btn" onclick="window.location.href='tel:112'">
+                        <span>📞</span> Call 112
+                    </button>
+                    <button id="dispatch-btn" class="dispatch-action-btn">
+                        <span>🚑</span> Dispatch
+                    </button>
+                    <button id="back-btn" class="secondary-btn">← Back</button>
+                </div>
+            </header>
+
+            <main class="dashboard-grid">
+                <!-- Critical Alert Banner -->
+                <div id="critical-alert" class="hidden critical-banner">
+                    <div class="alert-title">🚨 CRITICAL EMERGENCY — TAKE ACTION NOW</div>
+                </div>
+
+                <!-- Dispatch Simulation Status -->
+                <div id="dispatch-status-panel" class="hidden card dispatch-card">
+                    <h3>Dispatch Simulation Live Status</h3>
+                    <ul id="dispatch-log" class="terminal-list"></ul>
+                </div>
+
+                <div class="results-grid top-row">
+                    <!-- Severity Card -->
+                    <div class="card severity-card" id="severity-container">
+                        <h3>Severity Level</h3>
+                        <div class="severity-display">
+                            <div class="severity-ring" id="severity-ring">
+                                <span id="severity-score" class="score">0/100</span>
+                            </div>
+                        </div>
+                        <div class="severity-text">
+                            <span id="priority-label" class="badge">Low Priority</span>
+                        </div>
+                    </div>
+
+                    <!-- Core Info Card -->
+                    <div class="card core-info-card">
+                        <h3>Detection Summary</h3>
+                        <ul class="info-list">
+                            <li><span class="label">Type:</span> <span id="out-type" class="value"></span></li>
+                            <li><span class="label">Location:</span> <span class="value"><b id="out-location"></b> <a id="out-map-link" href="#" target="_blank" class="hidden map-link">📍 Open in Google Maps</a></span></li>
+                            <li><span class="label">Injuries:</span> <span id="out-injuries" class="value"></span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="results-grid bottom-row">
+                    <!-- Action Plan -->
+                    <div class="card action-card">
+                        <h3>Action Plan</h3>
+                        <ol id="action-plan-list" class="numbered-list"></ol>
+                    </div>
+
+                    <!-- Services Required + Local Intel -->
+                    <div class="side-panel">
+                        <div class="card services-card">
+                            <h3>Emergency Services Required</h3>
+                            <div class="tags" id="services-tags"></div>
+                        </div>
+
+                        <div class="card local-intel-card hidden" id="local-intel-container">
+                            <h3>Nearby Help</h3>
+                            <div class="intel-grid">
+                                <div class="intel-item"><span class="icon">🏥</span><span id="out-hospital"></span></div>
+                                <div class="intel-item"><span class="icon">🚓</span><span id="out-police"></span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="card reasoning-card">
+                            <h3>AI Reasoning</h3>
+                            <p id="out-reasoning" class="reasoning-text"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card missing-info-card hidden" id="missing-info-container">
+                    <h3>Missing Information Request</h3>
+                    <ul id="missing-info-list" class="styled-list warning"></ul>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js?v=7"></script>
+</body>
+</html>
