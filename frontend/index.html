@@ -10,7 +10,52 @@
 <body>
     <div class="app-container">
 
-        <!-- Screen 1.5: Location Prompt -->
+        <!-- Screen 0: Tutorial Screen -->
+        <div id="tutorial-screen" class="screen">
+            <header class="main-header tutorial-header">
+                <div class="header-top">
+                    <div class="logo">
+                        <span class="icon">🚨</span> 
+                        <h1 id="tut-welcome">Welcome to AstraSOS</h1>
+                    </div>
+                    <div class="language-wrapper header-language">
+                        <select id="language-select-tut" class="modern-select">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी (Hindi)</option>
+                            <option value="te">తెలుగు (Telugu)</option>
+                            <option value="ta">தமிழ் (Tamil)</option>
+                            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                            <option value="ml">മലയാളം (Malayalam)</option>
+                            <option value="bn">বাংলা (Bengali)</option>
+                            <option value="mr">मराठी (Marathi)</option>
+                            <option value="ar">العربية (Arabic)</option>
+                            <option value="es">Español (Spanish)</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="subtitle" id="tut-subtitle">Your AI Emergency Dispatcher</p>
+            </header>
+            <main class="tutorial-content card">
+                <div class="tutorial-steps">
+                    <div class="step">
+                        <span class="step-num">1</span>
+                        <p id="step-1-text"><strong>Enter emergency details</strong> in any language you're comfortable with (Hinglish, Telugu, etc.). AI will understand you perfectly.</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-num">2</span>
+                        <p id="step-2-text"><strong>Click Analyze</strong> to let the AI process the situation, identify injuries, and prioritize the response instantly.</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-num">3</span>
+                        <p id="step-3-text"><strong>Follow AI instructions</strong> provided in the action plan. The system will guide you until emergency services arrive.</p>
+                    </div>
+                </div>
+                <p class="voice-hint" id="tut-voice-hint">🎤 Tip: You can also use the <strong>Voice Input</strong> feature for hands-free reporting in critical situations.</p>
+                <div id="start-btn" class="primary-btn" onclick="startApp()">Start Now</div>
+            </main>
+        </div>
+
+        <!-- Location Prompt Intercept -->
         <div id="location-modal" class="modal-overlay hidden">
             <div class="modal-content card">
                 <div class="modal-icon-container">
@@ -26,19 +71,37 @@
             </div>
         </div>
 
+        <!-- Screen 1.5: Location Prompt -->
+
         <!-- Screen 1: Input Screen -->
-        <div id="screen-input" class="screen active">
+        <div id="input-screen" class="screen">
             <header class="main-header">
-                <div class="logo">
-                    <span class="icon">🚨</span> 
-                    <h1>AstraSOS</h1>
+                <div class="header-top">
+                    <div class="logo">
+                        <span class="icon">🚨</span> 
+                        <h1 id="app-title">AstraSOS</h1>
+                    </div>
+                    <div class="language-wrapper header-language">
+                        <select id="language-select" class="modern-select">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी (Hindi)</option>
+                            <option value="te">తెలుగు (Telugu)</option>
+                            <option value="ta">தமிழ் (Tamil)</option>
+                            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                            <option value="ml">മലയാളം (Malayalam)</option>
+                            <option value="bn">বাংলা (Bengali)</option>
+                            <option value="mr">मराठी (Marathi)</option>
+                            <option value="ar">العربية (Arabic)</option>
+                            <option value="es">Español (Spanish)</option>
+                        </select>
+                    </div>
                 </div>
-                <p class="subtitle">AI Emergency Road Safety System for India</p>
+                <p class="subtitle" id="app-subtitle">AI Emergency Road Safety System for India</p>
             </header>
 
             <main>
                 <section class="input-section">
-                    <p class="instruction">Describe the emergency (Multilingual, Hinglish supported):</p>
+                    <p class="instruction" id="input-instruction">Describe the emergency:</p>
                     <form id="sos-form">
                         <div class="input-wrapper">
                             <textarea id="emergency-input" placeholder="e.g. bhai accident ho gaya khoon nikal raha lorry fire..." required></textarea>
@@ -109,7 +172,7 @@
                         <h3>Detection Summary</h3>
                         <ul class="info-list">
                             <li><span class="label">Type:</span> <span id="out-type" class="value"></span></li>
-                            <li><span class="label">Location:</span> <span class="value"><b id="out-location"></b> <a id="out-map-link" href="#" target="_blank" class="hidden map-link">📍 Open in Google Maps</a></span></li>
+                            <li><span class="label">Location:</span> <span class="value"><b id="location"></b> <a id="out-map-link" href="#" target="_blank" class="hidden map-link">📍 Open in Google Maps</a></span></li>
                             <li><span class="label">Injuries:</span> <span id="out-injuries" class="value"></span></li>
                         </ul>
                     </div>
@@ -119,14 +182,14 @@
                     <!-- Action Plan -->
                     <div class="card action-card">
                         <h3>Action Plan</h3>
-                        <ol id="action-plan-list" class="numbered-list"></ol>
+                        <ol id="action-plan" class="numbered-list"></ol>
                     </div>
 
                     <!-- Services Required + Local Intel -->
                     <div class="side-panel">
                         <div class="card services-card">
                             <h3>Emergency Services Required</h3>
-                            <div class="tags" id="services-tags"></div>
+                            <div class="tags" id="services"></div>
                         </div>
 
                         <div class="card local-intel-card hidden" id="local-intel-container">

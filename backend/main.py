@@ -4,7 +4,7 @@ from typing import List, Optional
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict
-from groq import Groq
+from groq import AsyncGroq
 from dotenv import load_dotenv
 import urllib.parse
 
@@ -30,6 +30,7 @@ app.add_middleware(
 # Models
 class AnalyzeRequest(BaseModel):
     text: str
+    language: str = "en"
 
 class AnalyzeResponse(BaseModel):
     location: str
@@ -53,13 +54,44 @@ class AnalyzeResponse(BaseModel):
 
 # Groq Client
 try:
-    client = Groq()
+    client = AsyncGroq()
 except Exception as e:
     logger.error(f"Groq init failed: {e}")
     client = None
 
 # SYSTEM PROMPT
 SYSTEM_PROMPT = """
+🚨 SYSTEM CRITICAL: LANGUAGE ENFORCEMENT 🚨
+You MUST follow this rule for EVERY response:
+* ALL fields in your JSON output MUST be translated entirely into the user's selected language.
+* FIELDS TO TRANSLATE: location, accident_type, injuries, services_required, action_plan, reasoning, priority_level.
+* DO NOT USE ENGLISH for any of these fields if a different language is selected.
+* DO NOT mix languages (no "Hinglish" in the output fields).
+* If "hi" is selected, the ENTIRE JSON content must be in Hindi.
+* If "te" is selected, the ENTIRE JSON content must be in Telugu.
+* ... and so on for all codes in the LANGUAGE MAP.
+
+---
+LANGUAGE MAP:
+en → English
+hi → Hindi
+te → Telugu
+ta → Tamil
+kn → Kannada
+ml → Malayalam
+bn → Bengali
+mr → Marathi
+ar → Arabic
+es → Spanish
+
+---
+INTERNAL INSTRUCTION:
+1. Detect the target language from "Language: <code>".
+2. Plan the response in English if needed, but the FINAL JSON MUST be 100% in the target language.
+3. IN EMERGENCY: If "te" is selected, "Call 112" should be "112 కి కాల్ చేయండి".
+4. "action_plan" MUST contain 4-6 specific steps IN THE TARGET LANGUAGE.
+
+---
 You are AstraSOS — an advanced AI emergency response system for India.
 
 CRITICAL TASK 1: VALIDATE EMERGENCY
@@ -90,8 +122,11 @@ SEVERITY SCORING GUIDE (0-100):
 - 0-29 (LOW): Very minor scratches or stalling.
 
 RULES:
-- MULTILINGUAL: Translate and understand Indian languages/Hinglish perfectly. "bike skid iye paddam baga debbalu tagilai okadiki blood vastundhi" means "Bike skidded and fell, badly injured, someone is bleeding" which is a HIGH SEVERITY emergency. 
+- MULTILINGUAL: Understand local languages/Hinglish perfectly.
 - REASONING: Explain clearly why this is an emergency and why you assigned the severity.
+- If severity >= 85 → include a step to "Call 112 immediately" in the TARGET LANGUAGE.
+
+⚠️ IF YOU FAIL THE LANGUAGE RULE → RESPONSE IS INVALID
 """
 
 # Helpers
@@ -135,10 +170,10 @@ async def analyze_emergency(request: AnalyzeRequest):
         return get_fallback_response("AI unavailable", "Groq not initialized")
 
     try:
-        response = client.chat.completions.create(
+        response = await client.chat.completions.create(
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": request.text}
+                {"role": "user", "content": f"Language: {request.language}\nInput: {request.text}"}
             ],
             model="llama-3.1-8b-instant",
             temperature=0.1,
@@ -153,7 +188,6 @@ async def analyze_emergency(request: AnalyzeRequest):
             # --- INSTANT REJECT ---
             if "error" in parsed_data:
                 fallback = get_fallback_response(parsed_data["error"], raw_output)
-                fallback["error"] = parsed_data["error"]
                 fallback["severity"] = 0
                 return fallback
 
@@ -165,10 +199,11 @@ async def analyze_emergency(request: AnalyzeRequest):
 
             try:
                 parsed_data["severity"] = int(parsed_data.get("severity", 0))
-            except:
+            except Exception:
                 parsed_data["severity"] = 0
 
             parsed_data["injuries"] = str(parsed_data.get("injuries", "Unknown"))
+            parsed_data["reasoning"] = str(parsed_data.get("reasoning", "No reasoning provided."))
 
             # Services
             if not isinstance(parsed_data.get("services_required"), list):
@@ -203,8 +238,13 @@ async def analyze_emergency(request: AnalyzeRequest):
             parsed_data = enhance_with_location_intelligence(parsed_data)
 
             # --- MAP LINK ---
-            query = urllib.parse.quote(parsed_data["location"])
+            loc_for_query = parsed_data.get("location") or "Nearby road"
+            query = urllib.parse.quote(str(loc_for_query))
             parsed_data["map_link"] = f"https://www.google.com/maps/search/?api=1&query={query}"
+
+            # --- DIAGNOSTICS ---
+            parsed_data["raw_output"] = raw_output
+            parsed_data["error"] = None
 
             return parsed_data
 

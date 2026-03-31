@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     // Screen Elements
-    const screenInput = document.getElementById("screen-input");
+    const screenInput = document.getElementById("input-screen");
     const screenResult = document.getElementById("screen-result");
     const backBtn = document.getElementById("back-btn");
 
@@ -14,6 +14,161 @@ document.addEventListener("DOMContentLoaded", () => {
     const errorMessage = document.getElementById("error-message");
     const micBtn = document.getElementById("mic-btn");
     const micStatus = document.getElementById("mic-status");
+    
+    // Tutorial Elements
+    const screenTutorial = document.getElementById("tutorial-screen");
+    const startBtn = document.getElementById("start-btn");
+
+    // Language Selection
+    const languageSelectTut = document.getElementById("language-select-tut");
+    const languageSelectMain = document.getElementById("language-select");
+    let selectedLanguage = "en";
+
+    const tutorialTranslations = {
+        en: {
+            welcome: "Welcome to AstraSOS",
+            subtitle: "Your AI Emergency Dispatcher",
+            step1: "<strong>Detailed Incident Reporting:</strong> Describe the emergency in any language (English, Hindi, Telugu, etc.). AI parses messy descriptions into structured data instantly.",
+            step2: "<strong>Intelligent Analysis:</strong> Click Analyze to let the AI process the situation, identify injuries, estimate severity, and prioritize response units.",
+            step3: "<strong>Guided Action Plan:</strong> Follow the step-by-step instructions provided by the AI. Stay calm; help is on the way based on your input.",
+            voiceHint: "🎤 Tip: Use <strong>Voice Input</strong> for hands-free emergency reporting.",
+            startBtn: "Start Now",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "AI Emergency Road Safety System for India",
+            inputInstruction: "Describe the emergency (Multilingual, Hinglish supported):"
+        },
+        hi: {
+            welcome: "AstraSOS में आपका स्वागत है",
+            subtitle: "आपका AI आपातकालीन डिस्पैचर",
+            step1: "<strong>विस्तृत घटना रिपोर्टिंग:</strong> किसी भी भाषा (अंग्रेजी, हिंदी, तेलुगु, आदि) में आपातकाल का वर्णन करें। AI तुरंत जटिल विवरणों को व्यवस्थित डेटा में बदल देता है।",
+            step2: "<strong>बुद्धिमान विश्लेषण:</strong> AI को स्थिति का विश्लेषण करने, चोटों की पहचान करने और गंभीरता का अनुमान लगाने के लिए 'Analyze' पर क्लिक करें।",
+            step3: "<strong>निर्देशित कार्य योजना:</strong> AI द्वारा प्रदान किए गए चरण-दर-चरण निर्देशों का पालन करें। शांत रहें; आपकी जानकारी के आधार पर मदद रास्ते में है।",
+            voiceHint: "🎤 टिप: हाथों से मुक्त रिपोर्टिंग के लिए <strong>वॉयस इनपुट</strong> का उपयोग करें।",
+            startBtn: "अभी शुरू करें",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "भारत के लिए AI आपातकालीन सड़क सुरक्षा प्रणाली",
+            inputInstruction: "आपातकाल का वर्णन करें (बहुभाषी, हिंग्लिश समर्थित):"
+        },
+        te: {
+            welcome: "AstraSOS కి స్వాగతం",
+            subtitle: "మీ AI ఎమర్జెన్సీ డిస్పాచర్",
+            step1: "<strong>వివరణాత్మక నివేదిక:</strong> మీకు నచ్చిన భాషలో (ఇంగ్లీష్, హిందీ, తెలుగు, మొదలైనవి) అత్యవసర పరిస్థితిని వివరించండి. AI వెంటనే వివరాలను విశ్లేషిస్తుంది.",
+            step2: "<strong>తెలివైన విశ్లేషణ:</strong> పరిస్థితిని విశ్లేషించడానికి, గాయాలను గుర్తించడానికి మరియు తీవ్రతను అంచనా వేయడానికి 'Analyze' క్లిక్ చేయండి.",
+            step3: "<strong>మార్గదర్శక కార్యాచరణ:</strong> AI అందించిన దశల వారీ సూచనలను అనుసరించండి. ప్రశాంతంగా ఉండండి; మీ సమాచారం ఆధారంగా సహాయం అందుతుంది.",
+            voiceHint: "🎤 చిట్కా: వాయిస్ ఇన్‌పుట్ ఫీచర్‌ని ఉపయోగించండి.",
+            startBtn: "ఇప్పుడే ప్రారంభించండి",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "భారతదేశం కోసం AI ఎమర్జెన్సీ రోడ్ సేఫ్టీ సిస్టమ్",
+            inputInstruction: "అత్యవసర పరిస్థితిని వివరించండి:"
+        },
+        ta: {
+            welcome: "AstraSOS-க்கு வரவேற்கிறோம்",
+            subtitle: "உங்கள் AI அவசர கால உதவியாளர்",
+            step1: "<strong>விரிவான அறிக்கை:</strong> எந்த மொழியிலும் (ஆங்கிலம், இந்தி, தெலுங்கு, தமிழ் போன்றவை) அவசரநிலையை விவரிக்கவும். AI உடனடியாக விவரங்களை பகுப்பாய்வு செய்யும்.",
+            step2: "<strong>புத்திசாலித்தனமான பகுப்பாய்வு:</strong> நிலையை ஆய்வு செய்ய 'Analyze' என்பதை கிளிக் செய்யவும். இது காயங்களை கண்டறிந்து முன்னுரிமை அளிக்கும்.",
+            step3: "<strong>வழிகாட்டப்பட்ட திட்டம்:</strong> AI வழங்கும் படிப்படியான வழிமுறைகளைப் பின்பற்றவும். நிதானமாக இருங்கள்; உதவி விரைவில் கிடைக்கும்.",
+            voiceHint: "🎤 குறிப்பு: குரல் உள்ளீட்டு வசதியைப் பயன்படுத்தவும்.",
+            startBtn: "இப்போதே தொடங்கு",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "இந்தியாவிற்கான AI சாலை பாதுகாப்பு அமைப்பு",
+            inputInstruction: "அவசரநிலையை விவரிக்கவும்:"
+        },
+        kn: {
+            welcome: "AstraSOS ಗೆ ಸುಸ್ವಾಗತ",
+            subtitle: "ನಿಮ್ಮ AI ತುರ್ತು ಸಂವಹನ ವ್ಯವಸ್ಥೆ",
+            step1: "<strong>ವಿವರವಾದ ವರದಿ:</strong> ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ತುರ್ತು ಪರಿಸ್ಥಿತಿಯನ್ನು ವಿವರಿಸಿ. AI ತಕ್ಷಣವೇ ಮಾಹಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸುತ್ತದೆ.",
+            step2: "<strong>ಬುದ್ಧಿವಂತ ವಿಶ್ಲೇಷಣೆ:</strong> ಪರಿಸ್ಥಿತಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಲು 'Analyze' ಕ್ಲಿಕ್ ಮಾಡಿ. ಇದು ಗಾಯದ ತೀವ್ರತೆಯನ್ನು ಗುರುತಿಸುತ್ತದೆ.",
+            step3: "<strong>ಮಾರ್ಗದರ್ಶಿ ಯೋಜನೆ:</strong> AI ಒದಗಿಸಿದ ಸೂಚನೆಗಳನ್ನು ಪಾಲಿಸಿ. ಶಾಂತರಾಗಿರಿ; ಸಹಾಯ ಶೀಘ್ರದಲ್ಲೇ ತಲುಪಲಿದೆ.",
+            voiceHint: "🎤 ಸಲಹೆ: ವಾಯ್ಸ್ ಇನ್‌ಪುಟ್ ಬಳಸಿ.",
+            startBtn: "ಈಗಲೇ ಪ್ರಾರಂಭಿಸಿ",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "ಭಾರತಕ್ಕಾಗಿ AI ರಸ್ತೆ ಸುರಕ್ಷತಾ ವ್ಯವಸ್ಥೆ",
+            inputInstruction: "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯನ್ನು ವಿವರಿಸಿ:"
+        },
+        ml: {
+            welcome: "AstraSOS-ലേക്ക് സ്വാഗതം",
+            subtitle: "നിങ്ങളുടെ AI എമർജൻസി ഡിസ്പാച്ചർ",
+            step1: "<strong>വിശദമായ റിപ്പോർട്ടിംഗ്:</strong> ഏതെങ്കിലും ഭാഷയിൽ സാഹചര്യം വിവരിക്കുക. AI വിവരങ്ങൾ വേഗത്തിൽ വിശകലനം ചെയ്യും.",
+            step2: "<strong>വിദഗ്ദ്ധ വിശകലനം:</strong> പരിക്കുകളും ഗൗരവവും തിരിച്ചറിയാൻ 'Analyze' ക്ലിಕ್ ചെയ്യുക.",
+            step3: "<strong>നിർദ്ദേശങ്ങൾ പാലിക്കുക:</strong> AI നൽകുന്ന നിർദ്ദേശങ്ങൾ പിന്തുടരുക. പരിഭ്രാന്തരാകരുത്, സഹായം ഉടൻ എത്തും.",
+            voiceHint: "🎤 ടിപ്പ്: വോയ്‌സ് ഇൻപുട്ട് ഉപയോഗിക്കുക.",
+            startBtn: "തുടങ്ങാം",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "ഇന്ത്യയ്ക്കായുള്ള AI റോഡ് സുരക്ഷാ സംവിധാനം",
+            inputInstruction: "സാഹചര്യം വിവരിക്കുക:"
+        },
+        bn: {
+            welcome: "AstraSOS-এ স্বাগতম",
+            subtitle: "আপনার AI জরুরি অবস্থার সাহায্যকারী",
+            step1: "<strong>বিস্তারিত রিপোর্টিং:</strong> যেকোনো ভাষায় আপনার জরুরি অবস্থা বর্ণনা করুন। AI দ্রুত বিস্তারিত তথ্য বিশ্লেষণ করবে।",
+            step2: "<strong>বুদ্ধিমান বিশ্লেষণ:</strong> পরিস্থিতির গুরুত্ব এবং আঘাত বুঝতে 'Analyze' বাটনে ক্লিক করুন।",
+            step3: "<strong>নির্দেশিত পরিকল্পনা:</strong> AI প্রদত্ত ধাপগুলি অনুসরণ করুন। শান্ত থাকুন; সাহায্য দ্রুত পৌঁছাবে।",
+            voiceHint: "🎤 টিপ: ভয়েস ইনপুট ব্যবহার করুন।",
+            startBtn: "এখনই শুরু করুন",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "ভারতের জন্য AI জরুরি সড়ক নিরাপত্তা ব্যবস্থা",
+            inputInstruction: "জরুরি অবস্থা বর্ণনা করুন:"
+        },
+        mr: {
+            welcome: "AstraSOS मध्ये आपले स्वागत आहे",
+            subtitle: "तुमचा AI आपत्कालीन डिस्पॅचर",
+            step1: "<strong>तपशीलवार माहिती:</strong> कोणत्याही भाषेत अपघाताची माहिती द्या. AI त्वरित सर्व माहितीचे विश्लेषण करेल।",
+            step2: "<strong>बुद्धिमान विश्लेषण:</strong> परिस्थिती आणि जखमांचे गांभीर्य समजण्यासाठी 'Analyze' वर क्लिक करा।",
+            step3: "<strong>मार्गदर्शक योजना:</strong> AI ने दिलेल्या सूचनांचे पालन करा। घाबरू नका; मदत लवकरच पोहोचेल।",
+            voiceHint: "🎤 टीप: व्हॉइस इनपुट वैशिष्ट्याचा वापर करा।",
+            startBtn: "आता सुरू करा",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "भारतासाठी AI आपत्कालीन रस्ते सुरक्षा प्रणाली",
+            inputInstruction: "आपत्कालीन परिस्थितीचे वर्णन करा:"
+        },
+        ar: {
+            welcome: "مرحباً بكم في AstraSOS",
+            subtitle: "مرسل الطوارئ بالذكاء الاصطناعي",
+            step1: "<strong>تغطية مفصلة للحوادث:</strong> صف الحالة الطارئة بأي لغة. سيقوم الذكاء الاصطناعي بتحليل البيانات فوراً.",
+            step2: "<strong>تحليل ذكي:</strong> انقر على تحليل لمعالجة الموقف، وتحديد الإصابات، وتحديد الأولويات.",
+            step3: "<strong>خطة عمل موجهة:</strong> اتبع تعليمات الذكاء الاصطناعي خطوة بخطوة. ابقَ هادئاً، المساعدة في الطريق.",
+            voiceHint: "🎤 نصيحة: استخدم الإدخال الصوتي.",
+            startBtn: "ابدأ الآن",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "نظام سلامة الطرق الذكي للهند",
+            inputInstruction: "صف الحالة الطارئة:"
+        },
+        es: {
+            welcome: "Bienvenido a AstraSOS",
+            subtitle: "Tu despachador de emergencias con IA",
+            step1: "<strong>Reporte Detallado:</strong> Describe la emergencia en cualquier idioma. La IA procesará la información al instante.",
+            step2: "<strong>Análisis Inteligente:</strong> Haz clic en Analizar para identificar lesiones y priorizar la respuesta.",
+            step3: "<strong>Plan de Acción Guiado:</strong> Sigue las instrucciones paso a paso de la IA. Mantén la calma; la ayuda está en camino.",
+            voiceHint: "🎤 Consejo: Usa la entrada de voz para reportar sin manos.",
+            startBtn: "Comenzar ahora",
+            inputTitle: "AstraSOS",
+            inputSubtitle: "Sistema de Seguridad Vial con IA para India",
+            inputInstruction: "Describe la emergencia:"
+        }
+    };
+
+    function updateMultilingualUI(lang) {
+        const t = tutorialTranslations[lang] || tutorialTranslations.en;
+        
+        // Tutorial Screen
+        document.getElementById("tut-welcome").textContent = t.welcome;
+        document.getElementById("tut-subtitle").textContent = t.subtitle;
+        document.getElementById("step-1-text").innerHTML = t.step1;
+        document.getElementById("step-2-text").innerHTML = t.step2;
+        document.getElementById("step-3-text").innerHTML = t.step3;
+        document.getElementById("tut-voice-hint").innerHTML = t.voiceHint;
+        startBtn.textContent = t.startBtn;
+
+        // Input Screen
+        document.getElementById("app-title").textContent = t.inputTitle;
+        document.getElementById("app-subtitle").textContent = t.inputSubtitle;
+        document.getElementById("input-instruction").textContent = t.inputInstruction;
+        
+        // Sync Dropdowns
+        languageSelectTut.value = lang;
+        languageSelectMain.value = lang;
+        selectedLanguage = lang;
+    }
 
     // Result Screen Elements
     const criticalAlert = document.getElementById("critical-alert");
@@ -84,6 +239,20 @@ document.addEventListener("DOMContentLoaded", () => {
         micBtn.style.display = "none";
         console.warn("Speech Recognition API not supported in this browser.");
     }
+
+    // Tutorial Logic will be handled by window.onload and startApp
+
+    // Language Change Handling
+    languageSelectTut.addEventListener("change", (e) => {
+        updateMultilingualUI(e.target.value);
+    });
+
+    languageSelectMain.addEventListener("change", (e) => {
+        updateMultilingualUI(e.target.value);
+    });
+
+    // Default UI Initialization
+    updateMultilingualUI(selectedLanguage);
 
     // Navigation
     function showResultScreen() {
@@ -164,7 +333,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const response = await fetch(API_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ text })
+                body: JSON.stringify({ 
+                    text,
+                    language: selectedLanguage
+                })
             });
 
             if (!response.ok) throw new Error("Server Error");
@@ -256,7 +428,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderResults(data) {
         // Core Info
         document.getElementById("out-type").textContent = data.accident_type || "Unknown";
-        document.getElementById("out-location").textContent = data.location || "Unknown";
+        document.getElementById("location").innerText = data.location || "Unknown";
         
         const mapLinkSpan = document.getElementById("out-map-link");
         if (data.map_link) {
@@ -298,7 +470,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Auto Dispatch Simulation Button Display
-        // Button is now always visible for user testing
         dispatchBtn.disabled = false;
         dispatchBtn.style.opacity = "1";
         dispatchBtn.innerHTML = "<span>🚑</span> Dispatch Emergency Services";
@@ -312,30 +483,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Action Plan
-        const actionList = document.getElementById("action-plan-list");
-        actionList.innerHTML = "";
-        (data.action_plan || []).forEach(step => {
-            const li = document.createElement("li");
-            li.textContent = step;
-            if (severity >= 85) li.style.fontWeight = "600";
-            actionList.appendChild(li);
-        });
+        if (!data.action_plan || data.action_plan.length === 0) {
+            document.getElementById("action-plan").innerHTML = "<li>No actions available</li>";
+        } else {
+            document.getElementById("action-plan").innerHTML =
+                data.action_plan.map((step, i) => `<li>${i + 1}. ${step}</li>`).join("");
+        }
 
         // Services
-        const servicesTags = document.getElementById("services-tags");
-        servicesTags.innerHTML = "";
-        (data.services_required || []).forEach(svc => {
-            const span = document.createElement("span");
-            span.className = "tag";
-            span.textContent = svc.replace(/_/g, " ");
-            if (severity >= 85 && svc.toLowerCase().includes("ambulance")) {
-                span.style.backgroundColor = "var(--danger-bg)";
-                span.style.borderColor = "var(--danger)";
-                span.style.color = "var(--danger)";
-                span.style.fontWeight = "700";
-            }
-            servicesTags.appendChild(span);
-        });
+        document.getElementById("services").innerHTML =
+            (data.services_required || []).map(s => `<span>${s.replace(/_/g, " ")}</span>`).join("");
 
         // Local Intel
         const localIntelContainer = document.getElementById("local-intel-container");
@@ -407,7 +564,36 @@ document.addEventListener("DOMContentLoaded", () => {
             dispatchPanel.scrollTop = dispatchPanel.scrollHeight;
         }
         
-        dispatchBtn.innerHTML = "<span>✅</span> Dispatched";
-        dispatchBtn.style.opacity = "1";
     });
 });
+
+window.onload = function () {
+    const seen = localStorage.getItem("seenTutorial");
+    const tut = document.getElementById("tutorial-screen");
+    const inp = document.getElementById("input-screen");
+    
+    if (!seen) {
+        tut.classList.remove("hidden");
+        tut.classList.add("active");
+        inp.classList.add("hidden");
+        inp.classList.remove("active");
+    } else {
+        tut.classList.add("hidden");
+        tut.classList.remove("active");
+        inp.classList.remove("hidden");
+        inp.classList.add("active");
+    }
+};
+
+function startApp() {
+    localStorage.setItem("seenTutorial", "true");
+    const tut = document.getElementById("tutorial-screen");
+    const inp = document.getElementById("input-screen");
+    
+    tut.classList.remove("active");
+    setTimeout(() => {
+        tut.classList.add("hidden");
+        inp.classList.remove("hidden");
+        setTimeout(() => inp.classList.add("active"), 50);
+    }, 400);
+}
