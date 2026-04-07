@@ -211,6 +211,26 @@
                     <h3>Missing Information Request</h3>
                     <ul id="missing-info-list" class="styled-list warning"></ul>
                 </div>
+                
+                <!-- Nearby Emergency Services -->
+                <div id="nearby-services" class="card hidden" style="margin-top: 1.5rem; text-align: center; animation: fadeIn 0.5s ease-out;">
+                    <h3>🚨 Nearby Emergency Services</h3>
+                    <div class="service-buttons" style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap;">
+                        <button id="hospital-btn" class="action-btn" style="background: rgba(248,81,73,0.1); color: var(--danger, #f85149); border: 1px solid var(--danger, #f85149); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;">🏥 Find Hospitals</button>
+                        <button id="police-btn" class="action-btn" style="background: rgba(88,166,255,0.1); color: var(--info, #58a6ff); border: 1px solid var(--info, #58a6ff); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;">🚓 Find Police</button>
+                        <button id="fire-btn" class="action-btn" style="background: rgba(210,153,34,0.1); color: var(--warning, #d29922); border: 1px solid var(--warning, #d29922); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;">🚒 Find Fire</button>
+                    </div>
+                </div>
+                <style>
+                    #nearby-services button:hover {
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    }
+                    @keyframes fadeIn {
+                        from { opacity: 0; transform: translateY(10px); }
+                        to { opacity: 1; transform: translateY(0); }
+                    }
+                </style>
             </main>
         </div>
     </div>

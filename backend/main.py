@@ -46,6 +46,7 @@ class AnalyzeResponse(BaseModel):
     nearest_hospital: Optional[str] = None
     nearest_police_station: Optional[str] = None
     map_link: Optional[str] = None
+    nearby_services: Optional[dict] = None
 
     error: Optional[str] = None
     raw_output: Optional[str] = None
@@ -159,7 +160,12 @@ def get_fallback_response(error_obj: str, raw_output: str) -> dict:
         ],
         "reasoning": "Fallback triggered due to processing error",
         "missing_info": ["Exact location", "Detailed situation"],
-        "map_link": "https://www.google.com/maps/search/?api=1&query=Nearby+road"
+        "map_link": "https://www.google.com/maps/search/?api=1&query=Nearby+road",
+        "nearby_services": {
+            "hospitals_map": "https://www.google.com/maps/search/hospitals+near+me",
+            "police_map": "https://www.google.com/maps/search/police+station+near+me",
+            "fire_map": "https://www.google.com/maps/search/fire+station+near+me"
+        }
     }
 
 # API
@@ -241,6 +247,20 @@ async def analyze_emergency(request: AnalyzeRequest):
             loc_for_query = parsed_data.get("location") or "Nearby road"
             query = urllib.parse.quote(str(loc_for_query))
             parsed_data["map_link"] = f"https://www.google.com/maps/search/?api=1&query={query}"
+
+            # --- NEARBY SERVICES ---
+            raw_loc = str(parsed_data.get("location", "")).lower()
+            if not raw_loc or "unknown" in raw_loc or "required" in raw_loc:
+                loc_for_services = "near me"
+            else:
+                loc_for_services = parsed_data.get("location", "near me")
+            
+            location_query = urllib.parse.quote(str(loc_for_services))
+            parsed_data["nearby_services"] = {
+                "hospitals_map": f"https://www.google.com/maps/search/hospitals+near+{location_query}",
+                "police_map": f"https://www.google.com/maps/search/police+station+near+{location_query}",
+                "fire_map": f"https://www.google.com/maps/search/fire+station+near+{location_query}"
+            }
 
             # --- DIAGNOSTICS ---
             parsed_data["raw_output"] = raw_output

@@ -417,6 +417,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (val) {
                 pendingData.location = val;
                 pendingData.map_link = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(val);
+                
+                const locQuery = encodeURIComponent(val);
+                pendingData.nearby_services = {
+                    hospitals_map: `https://www.google.com/maps/search/hospitals+near+${locQuery}`,
+                    police_map: `https://www.google.com/maps/search/police+station+near+${locQuery}`,
+                    fire_map: `https://www.google.com/maps/search/fire+station+near+${locQuery}`
+                };
+                
                 proceedToResultsFromModal();
             } else {
                 manualLocInput.style.borderColor = "var(--danger)";
@@ -506,6 +514,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Reasoning
         document.getElementById("out-reasoning").textContent = data.reasoning || "No reasoning provided.";
+
+        // Nearby Services Extraction
+        const nearbySection = document.getElementById("nearby-services");
+        if (data.nearby_services && nearbySection) {
+            const services = data.nearby_services;
+            nearbySection.classList.remove("hidden");
+            
+            document.getElementById("hospital-btn").onclick = () => {
+                window.open(services.hospitals_map, "_blank");
+            };
+            document.getElementById("police-btn").onclick = () => {
+                window.open(services.police_map, "_blank");
+            };
+            document.getElementById("fire-btn").onclick = () => {
+                window.open(services.fire_map, "_blank");
+            };
+        } else if (nearbySection) {
+            nearbySection.classList.add("hidden");
+        }
 
         // Missing Info
         const missingContainer = document.getElementById("missing-info-container");
